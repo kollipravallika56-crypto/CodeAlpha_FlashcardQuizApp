@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flashcard Quiz App</title>
+<style>
+body{font-family:Arial;text-align:center;background:#f0f4ff;padding:20px}
+.card{background:white;width:320px;margin:20px auto;padding:30px;border-radius:15px;box-shadow:0 4px 10px #ccc;min-height:150px}
+button{background:#4a6cf7;color:white;border:none;padding:10px 15px;margin:5px;border-radius:8px;cursor:pointer}
+input{padding:10px;margin:5px;width:200px}
+#answer{color:green;font-weight:bold}
+</style>
+</head>
+<body>
+
+<h1>Flashcard Quiz App</h1>
+
+<div class="card">
+  <h3 id="question"></h3>
+  <p id="answer"></p>
+  <p id="count"></p>
+</div>
+
+<button onclick="prevCard()">Previous</button>
+<button onclick="showAnswer()">Show Answer</button>
+<button onclick="nextCard()">Next</button>
+<br>
+<button onclick="editCard()">Edit</button>
+<button onclick="deleteCard()">Delete</button>
+
+<h3>Add New Flashcard</h3>
+<input id="newQ" placeholder="Enter Question"><br>
+<input id="newA" placeholder="Enter Answer"><br>
+<button onclick="addCard()">Add Card</button>
+
+<script>
+let cards = JSON.parse(localStorage.getItem("cards")) || [
+  {q:"What is the capital of India?", a:"New Delhi"},
+  {q:"2 + 2 = ?", a:"4"},
+  {q:"Who wrote Ramayana?", a:"Valmiki"}
+];
+let index = 0;
+
+function save(){ localStorage.setItem("cards", JSON.stringify(cards)); }
+
+function showCard(){
+  if(cards.length==0){
+    document.getElementById("question").innerText="No cards. Add one below.";
+    document.getElementById("answer").innerText="";
+    document.getElementById("count").innerText="";
+    return;
+  }
+  document.getElementById("question").innerText = cards[index].q;
+  document.getElementById("answer").innerText = "";
+  document.getElementById("count").innerText = "Card " + (index+1) + " / " + cards.length;
+}
+function showAnswer(){ document.getElementById("answer").innerText = cards[index].a; }
+function nextCard(){ index = (index+1) % cards.length; showCard(); }
+function prevCard(){ index = (index-1+cards.length) % cards.length; showCard(); }
+
+function addCard(){
+  let q = document.getElementById("newQ").value;
+  let a = document.getElementById("newA").value;
+  if(q=="" || a==""){ alert("Question and Answer both enter chey"); return; }
+  cards.push({q:q, a:a}); save();
+  document.getElementById("newQ").value="";
+  document.getElementById("newA").value="";
+  index = cards.length-1; showCard();
+  alert("Card Added!");
+}
+function editCard(){
+  let q = prompt("Edit Question:", cards[index].q);
+  let a = prompt("Edit Answer:", cards[index].a);
+  if(q && a){ cards[index]={q:q,a:a}; save(); showCard(); }
+}
+function deleteCard(){
+  cards.splice(index,1); save();
+  if(index>=cards.length) index=0;
+  showCard();
+}
+showCard();
+</script>
+</body>
+</html>
